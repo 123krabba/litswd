@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub Video Sync</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: #fff; text-align: center; }
+    .video-grid { display: flex; gap: 15px; justify-content: center; padding: 20px; }
+    video { width: 45%; max-width: 600px; border: 2px solid #333; border-radius: 8px; }
+    .controls { margin-top: 10px; }
+    button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h1>Side-by-Side Synchronized Videos</h1>
+  
+  <div class="video-grid">
+    <!-- Make sure these filenames match your uploaded video files exactly -->
+    <video id="leftVid" src="video1.mp4" muted playsinline></video>
+    <video id="rightVid" src="video2.mp4" muted playsinline></video>
+  </div>
+
+  <div class="controls">
+    <button id="playPauseBtn">Play / Pause</button>
+  </div>
+
+  <script>
+    const left = document.getElementById('leftVid');
+    const right = document.getElementById('rightVid');
+    const btn = document.getElementById('playPauseBtn');
+
+    // Master controller button to keep them strictly unified
+    btn.addEventListener('click', () => {
+      if (left.paused || right.paused) {
+        // Match timestamps right before playing to fix drifting
+        right.currentTime = left.currentTime;
+        left.play();
+        right.play();
+      } else {
+        left.pause();
+        right.pause();
+      }
+    });
+
+    // Optional: Sync timelines if a user manually scrubs through one video
+    left.addEventListener('seeking', () => { right.currentTime = left.currentTime; });
+    right.addEventListener('seeking', () => { left.currentTime = right.currentTime; });
+  </script>
+
+</body>
+</html>
